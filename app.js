@@ -1,623 +1,74 @@
 const PHONE = "201147405828";
 const OWNER_EMAIL = "manoreda683@gmail.com";
-const KEYS = {
-  products: "collection-store-products-v1",
-  cart: "collection-store-cart-v1",
-  admins: "collection-store-admins-v1",
-  links: "collection-store-links-v1",
-};
-
-const starterProducts = [
-  {
-    id: "starter-women",
-    name: "إطلالة يومية أنيقة",
-    category: "women",
-    price: 590,
-    description: "قطعة مريحة بتفاصيل بسيطة",
-    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80",
-    badge: "الأكثر طلباً",
-  },
-  {
-    id: "starter-men",
-    name: "كاجوال على ذوقك",
-    category: "men",
-    price: 650,
-    description: "ستايل عصري لكل يوم",
-    image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80",
-    badge: "اختيارنا",
-  },
-  {
-    id: "starter-kids",
-    name: "راحة وحركة للصغيرين",
-    category: "kids",
-    price: 390,
-    description: "خامات مريحة للعب والحركة",
-    image: "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=800&q=80",
-    badge: "جديد",
-  },
-  {
-    id: "starter-style",
-    name: "تفاصيل تكمل أناقتك",
-    category: "women",
-    price: 720,
-    description: "اختاري القطعة اللي شبهك",
-    image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80",
-    badge: "",
-  },
-];
-
+const KEYS = { products: "collection-store-products-v1", cart: "collection-store-cart-v1", admins: "collection-store-admins-v1", links: "collection-store-links-v1" };
 const categoryNames = { women: "حريمي", men: "رجالي", kids: "أطفالي" };
+const starterProducts = [
+  { id: "starter-women", name: "إطلالة يومية أنيقة", category: "women", price: 590, description: "قطعة مريحة بتفاصيل بسيطة", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80", badge: "الأكثر طلباً" },
+  { id: "starter-men", name: "كاجوال على ذوقك", category: "men", price: 650, description: "ستايل عصري لكل يوم", image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80", badge: "اختيارنا" },
+  { id: "starter-kids", name: "راحة وحركة للصغيرين", category: "kids", price: 390, description: "خامات مريحة للعب والحركة", image: "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=800&q=80", badge: "جديد" },
+  { id: "starter-style", name: "تفاصيل تكمل أناقتك", category: "women", price: 720, description: "اختاري القطعة اللي شبهك", image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80", badge: "" },
+];
+function loadJson(key, fallback) { try { const raw = localStorage.getItem(key); return raw === null ? fallback : JSON.parse(raw); } catch { return fallback; } }
+function saveJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { showToast("مساحة التخزين ممتلئة. جرّب صوراً أصغر أو احذف بعض المنتجات."); return false; } }
+function escapeHtml(value = "") { return String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
+function formatPrice(value) { return `${Number(value || 0).toLocaleString("ar-EG")} ج.م`; }
 let products = loadJson(KEYS.products, null);
-if (!Array.isArray(products)) {
-  products = starterProducts;
-  saveJson(KEYS.products, products);
-}
-let cart = loadJson(KEYS.cart, []);
-let customLinks = loadJson(KEYS.links, []);
-if (!Array.isArray(customLinks)) customLinks = [];
-let selectedCategory = "all";
-let editingProductId = null;
-let toastTimer;
-
-const productGrid = document.querySelector("#product-grid");
-const cartCount = document.querySelector("#cart-count");
-const cartItems = document.querySelector("#cart-items");
-const overlay = document.querySelector("#overlay");
-const cartDrawer = document.querySelector("#cart-drawer");
-const adminModal = document.querySelector("#admin-modal");
-const adminContent = document.querySelector("#admin-content");
-const toast = document.querySelector("#toast");
-
-function loadJson(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw === null ? fallback : JSON.parse(raw);
-  } catch (error) {
-    console.error(`تعذر قراءة بيانات ${key}`, error);
-    return fallback;
-  }
-}
-
-function saveJson(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  } catch (error) {
-    console.error(`تعذر حفظ بيانات ${key}`, error);
-    showToast("مساحة التخزين ممتلئة. جرّب صورة أصغر أو احذف بعض المنتجات.");
-    return false;
-  }
-}
-
-function escapeHtml(value = "") {
-  return String(value).replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[character]);
-}
-
-function formatPrice(value) {
-  return `${Number(value || 0).toLocaleString("ar-EG")} ج.م`;
-}
-
-function getProduct(id) {
-  return products.find((product) => product.id === id);
-}
-
+if (!Array.isArray(products)) { products = starterProducts; saveJson(KEYS.products, products); }
+products = products.map(p => ({ ...p, details: p.details || "", images: Array.isArray(p.images) && p.images.length ? p.images.slice(0, 10) : [p.image], mainImage: p.mainImage || p.image }));
+let cart = loadJson(KEYS.cart, []), customLinks = loadJson(KEYS.links, []), selectedCategory = "all", editingProductId = null, toastTimer;
+const productGrid = document.querySelector("#product-grid"), cartCount = document.querySelector("#cart-count"), cartItems = document.querySelector("#cart-items"), overlay = document.querySelector("#overlay"), cartDrawer = document.querySelector("#cart-drawer"), adminModal = document.querySelector("#admin-modal"), adminContent = document.querySelector("#admin-content"), toast = document.querySelector("#toast");
+const detailStyle = document.createElement("style");
+detailStyle.textContent = `.product-card{cursor:pointer}.product-card button{cursor:pointer}.product-detail-modal{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:18px;background:#18221dc4}.product-detail-modal[hidden]{display:none}.product-detail-panel{position:relative;width:min(980px,100%);max-height:92vh;overflow:auto;padding:28px;background:#f7f5f0;box-shadow:0 20px 70px #0004}.product-detail-close{position:absolute;top:15px;left:15px;z-index:2}.product-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}.product-detail-main-image{width:100%;height:min(62vh,560px);object-fit:cover;background:#ebe9e1}.product-detail-thumbs{display:flex;gap:9px;overflow:auto;padding:12px 0}.product-detail-thumb{width:68px;height:76px;flex:0 0 auto;padding:0;border:2px solid transparent;background:none}.product-detail-thumb.active{border-color:#314b3b}.product-detail-thumb img{width:100%;height:100%;object-fit:cover}.product-detail-copy{padding:32px 0}.product-detail-copy h2{margin:0 0 10px;font-size:clamp(26px,4vw,40px)}.product-detail-description{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;color:#59635b}.product-detail-swatches{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}.product-color-card{width:74px;padding:8px 6px;border:1px solid #e7e5df;background:#fffefa;text-align:center;font-size:9px}.product-color-chip{display:block;width:34px;height:34px;margin:0 auto 6px;border:1px solid #0002;border-radius:50%}.product-detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.product-detail-actions .button{cursor:pointer}.admin-form textarea[name=details]{min-height:180px;white-space:pre-wrap}.admin-image-preview{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.admin-image-option{position:relative;width:72px;height:82px;padding:0;border:2px solid transparent;background:none}.admin-image-option.selected{border-color:#314b3b}.admin-image-option img{width:100%;height:100%;object-fit:cover}.admin-image-option span{position:absolute;right:2px;bottom:2px;padding:2px 4px;background:#fff;color:#23392d;font-size:8px}.admin-form textarea:focus{outline:2px solid #82916f}.product-color-card small{display:block;direction:rtl}@media(max-width:650px){.product-detail-panel{padding:18px}.product-detail-layout{grid-template-columns:1fr;gap:0}.product-detail-main-image{height:48vh}.product-detail-copy{padding:10px 0}.product-detail-close{top:8px;left:8px}}`;
+document.head.append(detailStyle);
+const detailModal = document.createElement("section"); detailModal.className = "product-detail-modal"; detailModal.id = "product-detail-modal"; detailModal.hidden = true; detailModal.setAttribute("role", "dialog"); detailModal.setAttribute("aria-modal", "true"); detailModal.setAttribute("aria-label", "تفاصيل الم��تج"); document.body.append(detailModal);
+function showToast(message) { toast.textContent = message; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2800); }
+function getProduct(id) { return products.find(p => p.id === id); }
+function productImages(product) { const list = Array.isArray(product.images) ? product.images.filter(Boolean).slice(0, 10) : []; const main = product.mainImage || product.image; return [main, ...list.filter(image => image !== main)]; }
 function renderProducts() {
-  const visible = selectedCategory === "all"
-    ? products
-    : products.filter((product) => product.category === selectedCategory);
-
-  if (!visible.length) {
-    productGrid.innerHTML = '<div class="empty-products">مفيش منتجات في القسم ده حالياً. تابعنا قريباً!</div>';
-    renderProductOptions();
-    return;
-  }
-
-  productGrid.innerHTML = visible.map((product) => `
-    <article class="product-card">
-      <div class="product-image-wrap">
-        <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" loading="lazy" />
-        ${product.badge ? `<span class="product-tag">${escapeHtml(product.badge)}</span>` : ""}
-        <button class="quick-add" type="button" data-add="${escapeHtml(product.id)}" aria-label="أضف ${escapeHtml(product.name)} للسلة">+</button>
-      </div>
-      <div class="product-info">
-        <div><h3>${escapeHtml(product.name)}</h3><p>${escapeHtml(categoryNames[product.category] || "منتج")}${product.description ? ` · ${escapeHtml(product.description)}` : ""}</p></div>
-        <span class="product-price">${formatPrice(product.price)}${product.oldPrice ? `<del>${formatPrice(product.oldPrice)}</del>` : ""}</span>
-      </div>
-    </article>
-  `).join("");
+  const visible = selectedCategory === "all" ? products : products.filter(p => p.category === selectedCategory);
+  productGrid.innerHTML = visible.length ? visible.map(p => `<article class="product-card" data-product="${escapeHtml(p.id)}" tabindex="0" role="button" aria-label="عرض تفاصيل ${escapeHtml(p.name)}"><div class="product-image-wrap"><img src="${escapeHtml(p.mainImage || p.image)}" alt="${escapeHtml(p.name)}" loading="lazy">${p.badge ? `<span class="product-tag">${escapeHtml(p.badge)}</span>` : ""}<button class="quick-add" type="button" data-add="${escapeHtml(p.id)}" aria-label="أضف ${escapeHtml(p.name)} للسلة">+</button></div><div class="product-info"><div><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(categoryNames[p.category] || "منتج")}${p.description ? ` · ${escapeHtml(p.description)}` : ""}</p></div><span class="product-price">${formatPrice(p.price)}${p.oldPrice ? `<del>${formatPrice(p.oldPrice)}</del>` : ""}</span></div></article>`).join("") : '<div class="empty-products">مفيش منتجات في القسم ده حالياً. تابعنا قريباً!</div>';
   renderProductOptions();
 }
-
-function renderProductOptions() {
-  document.querySelector("#product-options").innerHTML = products
-    .map((product) => `<option value="${escapeHtml(product.name)}">${escapeHtml(categoryNames[product.category] || "")}</option>`)
-    .join("");
+function renderProductOptions() { const select = document.querySelector("#product-options"); if (!select) return; select.innerHTML = '<option value="" disabled selected>اختاري المنتج</option>' + products.map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(categoryNames[p.category] || "")}</option>`).join(""); }
+function renderProductDetails(id) {
+  const p = getProduct(id); if (!p) return;
+  const images = productImages(p);
+  detailModal.innerHTML = `<div class="product-detail-panel"><button type="button" class="icon-button product-detail-close" aria-label="إغلاق">×</button><div class="product-detail-layout"><div><img class="product-detail-main-image" src="${escapeHtml(images[0])}" alt="${escapeHtml(p.name)}"><div class="product-detail-thumbs">${images.map((image,i)=>`<button class="product-detail-thumb ${i===0?"active":""}" type="button" data-image-index="${i}" aria-label="عرض الصورة ${i+1}"><img src="${escapeHtml(image)}" alt=""></button>`).join("")}</div></div><div class="product-detail-copy"><p class="eyebrow">${escapeHtml(categoryNames[p.category] || "منتج")}</p><h2>${escapeHtml(p.name)}</h2><strong class="product-price">${formatPrice(p.price)} ${p.oldPrice ? `<del>${formatPrice(p.oldPrice)}</del>` : ""}</strong>${p.description ? `<p>${escapeHtml(p.description)}</p>` : ""}<div class="product-detail-description">${escapeHtml(p.details || "لا توجد تفاصيل إضافية لهذا المنتج حالياً.")}</div><h3>ألوان مستوحاة من صور المنتج</h3><div class="product-detail-swatches" data-swatches></div><div class="product-detail-actions"><button class="button button-dark" type="button" data-detail-add="${escapeHtml(p.id)}">أضيفي للسلة</button><a class="button button-outline" href="#order" data-detail-order="${escapeHtml(p.name)}">اطلبي الآن</a></div></div></div></div>`;
+  detailModal.hidden = false; document.body.classList.add("no-scroll");
+  detailModal.querySelector(".product-detail-close").addEventListener("click", closeProductDetails);
+  detailModal.addEventListener("click", onDetailClick);
+  detailModal.querySelectorAll(".product-detail-thumb").forEach(button => button.addEventListener("click", () => { detailModal.querySelectorAll(".product-detail-thumb").forEach(b=>b.classList.remove("active")); button.classList.add("active"); detailModal.querySelector(".product-detail-main-image").src=images[Number(button.dataset.imageIndex)]; }));
+  sampleProductColors(images, detailModal.querySelector("[data-swatches]"));
 }
-
-function renderCustomLinks() {
-  document.querySelector("#custom-links").innerHTML = customLinks.map((link) =>
-    `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)}</a>`
-  ).join("");
+function onDetailClick(event) { if (event.target === detailModal) closeProductDetails(); const add=event.target.closest("[data-detail-add]"); if(add) addToCart(add.dataset.detailAdd); const order=event.target.closest("[data-detail-order]"); if(order){const select=document.querySelector("#product-options"); select.value=order.dataset.detailOrder; closeProductDetails();} }
+function closeProductDetails() { detailModal.hidden=true; detailModal.removeEventListener("click",onDetailClick); document.body.classList.remove("no-scroll"); }
+function sampleProductColors(images, container) {
+  const colors=[]; let remaining=images.length;
+  const finish=()=>{ if(--remaining>0)return; const unique=colors.filter((item,index)=>colors.findIndex(c=>c.hex===item.hex)===index).slice(0,images.length); container.innerHTML=unique.map((c,i)=>`<div class="product-color-card"><span class="product-color-chip" style="background:${c.hex}"></span><small>${escapeHtml(c.name || `لون ${i+1}`)}</small></div>`).join("") || '<small>تعذر استخراج الألوان من الصور.</small>'; };
+  images.forEach((src,index)=>{const img=new Image(); img.crossOrigin="anonymous"; img.onload=()=>{try{const canvas=document.createElement("canvas");canvas.width=24;canvas.height=24;const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0,24,24);const data=ctx.getImageData(0,0,24,24).data;const buckets={};for(let i=0;i<data.length;i+=4){if(data[i+3]<180)continue;const r=Math.round(data[i]/32)*32,g=Math.round(data[i+1]/32)*32,b=Math.round(data[i+2]/32)*32;const key=`${Math.min(r,255)},${Math.min(g,255)},${Math.min(b,255)}`; buckets[key]=(buckets[key]||0)+1;}const key=Object.keys(buckets).sort((a,b)=>buckets[b]-buckets[a])[0];if(key){const [r,g,b]=key.split(",").map(Number);colors[index]={hex:`#${[r,g,b].map(n=>n.toString(16).padStart(2,"0")).join("")}`,name:"اللون الغالب"};}}catch{}finish();};img.onerror=()=>finish();img.src=src;});
 }
-
-function renderCart() {
-  const totalQuantity = cart.reduce((total, item) => total + item.quantity, 0);
-  cartCount.textContent = totalQuantity;
-  const validItems = cart.map((item) => ({ ...item, product: getProduct(item.id) })).filter((item) => item.product);
-
-  if (!validItems.length) {
-    cartItems.innerHTML = '<p class="cart-empty">سلتك لسه فاضية، اختار القطع اللي عجبتك.</p>';
-    document.querySelector("#cart-total").textContent = formatPrice(0);
-    return;
-  }
-
-  cartItems.innerHTML = validItems.map(({ id, quantity, product }) => `
-    <article class="cart-item">
-      <img src="${escapeHtml(product.image)}" alt="" />
-      <div><h3>${escapeHtml(product.name)}</h3><p>${quantity} × ${formatPrice(product.price)}</p><button type="button" data-remove="${escapeHtml(id)}">حذف من السلة</button></div>
-      <strong>${formatPrice(product.price * quantity)}</strong>
-    </article>
-  `).join("");
-  const total = validItems.reduce((sum, item) => sum + Number(item.product.price) * item.quantity, 0);
-  document.querySelector("#cart-total").textContent = formatPrice(total);
-}
-
-function addToCart(id) {
-  if (!getProduct(id)) return;
-  const existing = cart.find((item) => item.id === id);
-  if (existing) existing.quantity += 1;
-  else cart.push({ id, quantity: 1 });
-  if (saveJson(KEYS.cart, cart)) {
-    renderCart();
-    showToast("اتضاف المنتج لسلتك");
-  }
-}
-
-function openCart() {
-  overlay.hidden = false;
-  cartDrawer.classList.add("open");
-  cartDrawer.setAttribute("aria-hidden", "false");
-  document.body.classList.add("no-scroll");
-}
-
-function closeCart() {
-  overlay.hidden = true;
-  cartDrawer.classList.remove("open");
-  cartDrawer.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("no-scroll");
-}
-
-function showToast(message) {
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
-}
-
-function openWhatsApp(message) {
-  window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
-}
-
-function submitOrder(form) {
-  const data = new FormData(form);
-  const lines = [
-    "مرحباً، أريد تأكيد الطلب من كوليكشن ستور:",
-    `الاسم: ${data.get("name")}`,
-    `رقم الهاتف: ${data.get("phone")}`,
-    `العنوان: ${data.get("address")}`,
-    `المحافظة: ${data.get("governorate")}`,
-    `المنتج: ${data.get("product")}`,
-    `الطول: ${data.get("height") || "غير محدد"} سم`,
-    `الوزن: ${data.get("weight") || "غير محدد"} كجم`,
-    `مصدر الأوردر: ${data.get("source")}`,
-  ];
-  openWhatsApp(lines.join("\n"));
-}
-
-function checkoutCart() {
-  const items = cart.map((item) => ({ ...item, product: getProduct(item.id) })).filter((item) => item.product);
-  if (!items.length) {
-    showToast("السلة فاضية، اختار منتج الأول.");
-    return;
-  }
-  const lines = ["مرحباً، أريد تأكيد طلب المنتجات التالية من كوليكشن ستور:"];
-  items.forEach(({ quantity, product }) => lines.push(`- ${product.name} × ${quantity}: ${formatPrice(product.price * quantity)}`));
-  lines.push(`الإجمالي: ${formatPrice(items.reduce((sum, item) => sum + item.product.price * item.quantity, 0))}`);
-  lines.push("برجاء التواصل معي لتأكيد العنوان والطلب.");
-  openWhatsApp(lines.join("\n"));
-}
-
-function readAdmins() {
-  const stored = loadJson(KEYS.admins, null);
-  if (Array.isArray(stored)) return stored;
-  return [{ email: OWNER_EMAIL, hash: null }];
-}
-
-async function hashPassword(password) {
-  const bytes = new TextEncoder().encode(password);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-function openAdmin() {
-  adminModal.hidden = false;
-  document.body.classList.add("no-scroll");
-  renderAdmin();
-}
-
-function closeAdmin() {
-  adminModal.hidden = true;
-  document.body.classList.remove("no-scroll");
-  editingProductId = null;
-}
-
-function renderAdmin() {
-  const admins = readAdmins();
-  const email = sessionStorage.getItem("collection-store-admin-session");
-  const admin = admins.find((item) => item.email === email && item.hash);
-
-  if (!admin) {
-    const owner = admins.find((item) => item.email === OWNER_EMAIL);
-    const setup = !owner || !owner.hash;
-    adminContent.innerHTML = `
-      <div class="admin-notice warning">
-        هذه نسخة تجريبية تحفظ المنتجات والإعدادات على هذا المتصفح فقط. لا تستخدمها لإدارة متجر منشور أو بيانات حقيقية قبل ربطها بخادم آمن.
-      </div>
-      <form class="admin-form" id="admin-login">
-        <label>البريد الإلكتروني<input name="email" type="email" value="${setup ? OWNER_EMAIL : ""}" placeholder="name@example.com" autocomplete="username" required /></label>
-        <label>${setup ? "أنشئ كلمة مرور للمشرف الرئيسي" : "كلمة المرور"}
-          <input name="password" type="password" minlength="8" autocomplete="${setup ? "new-password" : "current-password"}" placeholder="8 أحرف على الأقل" required />
-        </label>
-        ${setup ? '<label>تأكيد كلمة المرور<input name="confirm" type="password" minlength="8" required /></label>' : ""}
-        <button class="button button-dark" type="submit">${setup ? "إنشاء حساب المشرف" : "تسجيل الدخول"} <span>←</span></button>
-      </form>
-      ${setup ? `<p class="form-footnote">البريد المحدد للمشرف الرئيسي: ${OWNER_EMAIL}</p>` : ""}
-    `;
-    document.querySelector("#admin-login").addEventListener("submit", handleAdminLogin);
-    return;
-  }
-
-  renderAdminDashboard();
-}
-
-async function handleAdminLogin(event) {
-  event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  const email = String(data.get("email")).trim().toLowerCase();
-  const password = String(data.get("password"));
-  const admins = readAdmins();
-  let admin = admins.find((item) => item.email.toLowerCase() === email);
-  if (!admin) {
-    showToast("البريد الإلكتروني غير مسجل كمشرف.");
-    return;
-  }
-
-  if (!admin.hash) {
-    if (email !== OWNER_EMAIL || password !== data.get("confirm")) {
-      showToast("تأكد من البريد وتطابق كلمتي المرور.");
-      return;
-    }
-    if (!window.crypto?.subtle) {
-      showToast("يلزم تشغيل الموقع على HTTPS لإنشاء كلمة المرور.");
-      return;
-    }
-    admin.hash = await hashPassword(password);
-    if (!saveJson(KEYS.admins, admins)) return;
-  } else {
-    if (!window.crypto?.subtle) {
-      showToast("تسجيل الدخول يتطلب تشغيل الموقع على HTTPS.");
-      return;
-    }
-    if (admin.hash !== await hashPassword(password)) {
-      showToast("كلمة المرور غير صحيحة.");
-      return;
-    }
-  }
-  sessionStorage.setItem("collection-store-admin-session", admin.email);
-  renderAdmin();
-}
-
-function renderAdminDashboard() {
-  adminContent.innerHTML = `
-    <div class="admin-notice">مرحباً ${escapeHtml(sessionStorage.getItem("collection-store-admin-session"))}. أضف المنتجات أو عدّلها واحفظها على هذا المتصفح.</div>
-    <div class="admin-toolbar"><h3>المنتجات (${products.length})</h3><button class="button button-dark" id="new-product" type="button">+ إضافة منتج</button></div>
-    <div id="admin-product-list"></div>
-    <div class="admin-footer-actions">
-      ${sessionStorage.getItem("collection-store-admin-session") === OWNER_EMAIL ? '<button class="small-button" id="manage-admins" type="button">إدارة المشرفين</button>' : ""}
-      <button class="small-button" id="manage-links" type="button">إدارة الروابط</button>
-      <button class="small-button" id="admin-logout" type="button">تسجيل الخروج</button>
-    </div>
-    <div id="admin-extra"></div>
-  `;
-  document.querySelector("#admin-product-list").innerHTML = products.length
-    ? products.map((product) => `
-      <div class="admin-product-row">
-        <img src="${escapeHtml(product.image)}" alt="" />
-        <div><strong>${escapeHtml(product.name)}</strong><small>${escapeHtml(categoryNames[product.category] || "")} · ${formatPrice(product.price)}</small></div>
-        <div class="admin-product-actions">
-          <button class="small-button" data-edit="${escapeHtml(product.id)}" type="button">تعديل</button>
-          <button class="small-button danger" data-delete="${escapeHtml(product.id)}" type="button">حذف</button>
-        </div>
-      </div>
-    `).join("")
-    : '<p class="cart-empty">لا توجد منتجات بعد. أضف أول منتج من الزر أعلاه.</p>';
-  document.querySelector("#new-product").addEventListener("click", () => renderProductEditor());
-  document.querySelector("#admin-logout").addEventListener("click", () => {
-    sessionStorage.removeItem("collection-store-admin-session");
-    renderAdmin();
-  });
-  document.querySelector("#manage-admins")?.addEventListener("click", renderAdminManagement);
-  document.querySelector("#manage-links").addEventListener("click", renderLinkManagement);
-  document.querySelectorAll("[data-edit]").forEach((button) => button.addEventListener("click", () => renderProductEditor(button.dataset.edit)));
-  document.querySelectorAll("[data-delete]").forEach((button) => button.addEventListener("click", () => deleteProduct(button.dataset.delete)));
-}
-
-function renderProductEditor(id = null) {
-  editingProductId = id;
-  const product = id ? getProduct(id) : null;
-  const extra = document.querySelector("#admin-extra");
-  extra.innerHTML = `
-    <div class="admin-toolbar"><h3>${product ? "تعديل المنتج" : "إضافة منتج جديد"}</h3></div>
-    <form class="admin-form" id="product-form">
-      <div class="admin-grid">
-        <label>اسم المنتج<input name="name" value="${escapeHtml(product?.name || "")}" required maxlength="70" /></label>
-        <label>القسم<select name="category" required>
-          <option value="women" ${product?.category === "women" ? "selected" : ""}>حريمي</option>
-          <option value="men" ${product?.category === "men" ? "selected" : ""}>رجالي</option>
-          <option value="kids" ${product?.category === "kids" ? "selected" : ""}>أطفالي</option>
-        </select></label>
-        <label>السعر بالجنيه<input name="price" type="number" min="1" step="1" value="${escapeHtml(product?.price ?? "")}" required /></label>
-        <label>السعر قبل الخصم (اختياري)<input name="oldPrice" type="number" min="1" step="1" value="${escapeHtml(product?.oldPrice ?? "")}" /></label>
-      </div>
-      <label>وصف مختصر<input name="description" maxlength="100" value="${escapeHtml(product?.description || "")}" placeholder="مثال: خامة قطن مريحة" /></label>
-      <label>صورة المنتج (حتى 8 ميجابايت)<input name="imageFile" type="file" accept="image/*" /></label>
-      <label>أو رابط صورة<input name="imageUrl" type="url" value="${product && !product.image.startsWith("data:") ? escapeHtml(product.image) : ""}" placeholder="https://example.com/image.jpg" /></label>
-      <label>ملصق اختياري<input name="badge" maxlength="24" value="${escapeHtml(product?.badge || "")}" placeholder="جديد / الأكثر طلباً" /></label>
-      <div class="admin-footer-actions">
-        <button class="button button-dark" type="submit">${product ? "حفظ التعديلات" : "إضافة المنتج"}</button>
-        <button class="small-button" id="cancel-product" type="button">إلغاء</button>
-      </div>
-      <p class="form-footnote">يتم تصغير الصور المرفوعة تلقائياً لتقليل مساحة التخزين.</p>
-    </form>
-  `;
-  document.querySelector("#product-form").addEventListener("submit", handleProductSave);
-  document.querySelector("#cancel-product").addEventListener("click", () => {
-    editingProductId = null;
-    renderAdminDashboard();
-  });
-}
-
-function resizeImage(file) {
-  return new Promise((resolve, reject) => {
-    if (!file.type.startsWith("image/")) {
-      reject(new Error("الملف المحدد ليس صورة."));
-      return;
-    }
-    if (file.size > 8 * 1024 * 1024) {
-      reject(new Error("حجم الصورة أكبر من 8 ميجابايت."));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("تعذرت قراءة الصورة."));
-    reader.onload = () => {
-      const image = new Image();
-      image.onerror = () => reject(new Error("الصورة غير صالحة."));
-      image.onload = () => {
-        const scale = Math.min(1, 1200 / Math.max(image.width, image.height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(image.width * scale);
-        canvas.height = Math.round(image.height * scale);
-        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.78));
-      };
-      image.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-async function handleProductSave(event) {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const data = new FormData(form);
-  const existing = editingProductId ? getProduct(editingProductId) : null;
-  let image = existing?.image || "";
-  const file = data.get("imageFile");
-  try {
-    if (file instanceof File && file.size) image = await resizeImage(file);
-  } catch (error) {
-    showToast(error.message);
-    return;
-  }
-  const imageUrl = String(data.get("imageUrl") || "").trim();
-  if (imageUrl) image = imageUrl;
-  if (!image) {
-    showToast("ارفع صورة للمنتج أو أضف رابط صورة.");
-    return;
-  }
-
-  const product = {
-    id: existing?.id || `product-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    name: String(data.get("name")).trim(),
-    category: String(data.get("category")),
-    price: Number(data.get("price")),
-    oldPrice: Number(data.get("oldPrice")) || null,
-    description: String(data.get("description") || "").trim(),
-    image,
-    badge: String(data.get("badge") || "").trim(),
-  };
-  if (!product.name || !Number.isFinite(product.price) || product.price < 1) {
-    showToast("راجع اسم المنتج والسعر.");
-    return;
-  }
-  const updated = existing
-    ? products.map((item) => item.id === existing.id ? product : item)
-    : [...products, product];
-  if (!saveJson(KEYS.products, updated)) return;
-  products = updated;
-  editingProductId = null;
-  renderProducts();
-  renderCart();
-  renderAdminDashboard();
-  showToast(existing ? "تم حفظ تعديلات المنتج" : "تمت إضافة المنتج");
-}
-
-function deleteProduct(id) {
-  const product = getProduct(id);
-  if (!product || !window.confirm(`هل تريد حذف "${product.name}"؟`)) return;
-  const updated = products.filter((item) => item.id !== id);
-  if (!saveJson(KEYS.products, updated)) return;
-  products = updated;
-  cart = cart.filter((item) => item.id !== id);
-  saveJson(KEYS.cart, cart);
-  renderProducts();
-  renderCart();
-  renderAdminDashboard();
-  showToast("تم حذف المنتج");
-}
-
-function renderAdminManagement() {
-  const extra = document.querySelector("#admin-extra");
-  const admins = readAdmins();
-  extra.innerHTML = `
-    <div class="admin-toolbar"><h3>المشرفون</h3></div>
-    <div class="admin-notice warning">يمكن للمشرف الرئيسي فقط إضافة مشرفين. هذا الإعداد محلي على المتصفح ولا يمنح صلاحية حقيقية على خادم.</div>
-    ${admins.map((admin) => `<div class="admin-product-row"><div></div><div><strong>${escapeHtml(admin.email)}</strong><small>${admin.email === OWNER_EMAIL ? "المشرف الرئيسي" : "مشرف"}</small></div>${admin.email === OWNER_EMAIL ? "" : `<button class="small-button danger" data-remove-admin="${escapeHtml(admin.email)}" type="button">حذف</button>`}</div>`).join("")}
-    <form class="admin-form" id="add-admin-form">
-      <label>إضافة مشرف بالبريد الإلكتروني<input name="email" type="email" placeholder="admin@example.com" required /></label>
-      <label>كلمة المرور المؤقتة (8 أحرف على الأقل)<input name="password" type="password" minlength="8" required /></label>
-      <button class="button button-dark" type="submit">إضافة مشرف</button>
-    </form>
-  `;
-  document.querySelector("#add-admin-form").addEventListener("submit", addAdmin);
-  document.querySelectorAll("[data-remove-admin]").forEach((button) => button.addEventListener("click", () => removeAdmin(button.dataset.removeAdmin)));
-}
-
-function renderLinkManagement() {
-  const extra = document.querySelector("#admin-extra");
-  extra.innerHTML = `
-    <div class="admin-toolbar"><h3>روابط إضافية في تذييل الموقع</h3></div>
-    ${customLinks.map((link, index) => `
-      <div class="admin-product-row">
-        <div></div><div><strong>${escapeHtml(link.label)}</strong><small dir="ltr">${escapeHtml(link.url)}</small></div>
-        <button class="small-button danger" data-remove-link="${index}" type="button">حذف</button>
-      </div>
-    `).join("")}
-    <form class="admin-form" id="add-link-form">
-      <div class="admin-grid">
-        <label>اسم الرابط<input name="label" maxlength="35" placeholder="مثال: إنستجرام" required /></label>
-        <label>الرابط (يبدأ بـ https://)<input name="url" type="url" placeholder="https://instagram.com/..." required /></label>
-      </div>
-      <button class="button button-dark" type="submit">إضافة الرابط</button>
-    </form>
-  `;
-  document.querySelector("#add-link-form").addEventListener("submit", addCustomLink);
-  document.querySelectorAll("[data-remove-link]").forEach((button) => button.addEventListener("click", () => {
-    customLinks.splice(Number(button.dataset.removeLink), 1);
-    if (saveJson(KEYS.links, customLinks)) {
-      renderCustomLinks();
-      renderLinkManagement();
-      showToast("تم حذف الرابط");
-    }
-  }));
-}
-
-function addCustomLink(event) {
-  event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  const label = String(data.get("label")).trim();
-  let url;
-  try {
-    url = new URL(String(data.get("url")).trim());
-  } catch {
-    showToast("أدخل رابطاً صحيحاً.");
-    return;
-  }
-  if (!["https:", "http:"].includes(url.protocol)) {
-    showToast("الروابط المسموح بها تبدأ بـ https:// أو http://");
-    return;
-  }
-  customLinks.push({ label, url: url.href });
-  if (saveJson(KEYS.links, customLinks)) {
-    renderCustomLinks();
-    renderLinkManagement();
-    showToast("تمت إضافة الرابط");
-  }
-}
-
-async function addAdmin(event) {
-  event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  const email = String(data.get("email")).trim().toLowerCase();
-  const admins = readAdmins();
-  if (admins.some((admin) => admin.email.toLowerCase() === email)) {
-    showToast("هذا البريد مسجل بالفعل.");
-    return;
-  }
-  if (!window.crypto?.subtle) {
-    showToast("إضافة المشرفين تتطلب تشغيل الموقع على HTTPS.");
-    return;
-  }
-  admins.push({ email, hash: await hashPassword(String(data.get("password"))) });
-  if (!saveJson(KEYS.admins, admins)) return;
-  showToast("تمت إضافة المشرف على هذا المتصفح");
-  renderAdminManagement();
-}
-
-function removeAdmin(email) {
-  if (email === OWNER_EMAIL || !window.confirm(`حذف صلاحية ${email}؟`)) return;
-  const admins = readAdmins().filter((admin) => admin.email !== email);
-  if (!saveJson(KEYS.admins, admins)) return;
-  if (sessionStorage.getItem("collection-store-admin-session") === email) {
-    sessionStorage.removeItem("collection-store-admin-session");
-  }
-  renderAdminManagement();
-  showToast("تم حذف المشرف");
-}
-
-document.querySelectorAll(".category-tab").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelector(".category-tab.active")?.classList.remove("active");
-    button.classList.add("active");
-    selectedCategory = button.dataset.category;
-    renderProducts();
-  });
-});
-
-productGrid.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-add]");
-  if (button) addToCart(button.dataset.add);
-});
-cartItems.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-remove]");
-  if (!button) return;
-  cart = cart.filter((item) => item.id !== button.dataset.remove);
-  saveJson(KEYS.cart, cart);
-  renderCart();
-});
-document.querySelector("#cart-open").addEventListener("click", openCart);
-document.querySelector("#cart-close").addEventListener("click", closeCart);
-overlay.addEventListener("click", closeCart);
-document.querySelector("#cart-checkout").addEventListener("click", checkoutCart);
-document.querySelector("#order-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  submitOrder(event.currentTarget);
-});
-document.querySelector("#admin-open").addEventListener("click", openAdmin);
-document.querySelector("#admin-close").addEventListener("click", closeAdmin);
-adminModal.addEventListener("click", (event) => {
-  if (event.target === adminModal) closeAdmin();
-});
-document.querySelector("#menu-toggle").addEventListener("click", () => {
-  document.querySelector(".main-nav").classList.toggle("open");
-});
-document.querySelectorAll(".main-nav a").forEach((link) => link.addEventListener("click", () => {
-  document.querySelector(".main-nav").classList.remove("open");
-}));
-document.querySelector("#current-year").textContent = new Date().getFullYear();
-
-renderProducts();
-renderCart();
-renderCustomLinks();
+function renderCustomLinks(){ const node=document.querySelector("#custom-links"); if(node)node.innerHTML=(Array.isArray(customLinks)?customLinks:[]).map(l=>`<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)}</a>`).join(""); }
+function renderCart(){cartCount.textContent=cart.reduce((sum,item)=>sum+item.quantity,0);const items=cart.map(item=>({...item,product:getProduct(item.id)})).filter(item=>item.product);if(!items.length){cartItems.innerHTML='<p class="cart-empty">سلتك لسه فاضية، اختار القطع اللي عجبتك.</p>';document.querySelector("#cart-total").textContent=formatPrice(0);return;}cartItems.innerHTML=items.map(({id,quantity,product})=>`<article class="cart-item"><img src="${escapeHtml(product.mainImage||product.image)}" alt=""><div><h3>${escapeHtml(product.name)}</h3><p>${quantity} × ${formatPrice(product.price)}</p><button type="button" data-remove="${escapeHtml(id)}">حذف من السلة</button></div><strong>${formatPrice(product.price*quantity)}</strong></article>`).join("");document.querySelector("#cart-total").textContent=formatPrice(items.reduce((sum,item)=>sum+item.product.price*item.quantity,0));}
+function addToCart(id){if(!getProduct(id))return;const item=cart.find(x=>x.id===id);if(item)item.quantity++;else cart.push({id,quantity:1});if(saveJson(KEYS.cart,cart)){renderCart();showToast("اتضاف المنتج لسلتك");}}
+function openCart(){overlay.hidden=false;cartDrawer.classList.add("open");cartDrawer.setAttribute("aria-hidden","false");document.body.classList.add("no-scroll");}
+function closeCart(){overlay.hidden=true;cartDrawer.classList.remove("open");cartDrawer.setAttribute("aria-hidden","true");document.body.classList.remove("no-scroll");}
+function openWhatsApp(message){window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`,"_blank","noopener,noreferrer");}
+function checkoutCart(){const items=cart.map(i=>({...i,product:getProduct(i.id)})).filter(i=>i.product);if(!items.length){showToast("السلة فاضية، اختار منتج الأول.");return;}const lines=["مرحباً، أريد تأكيد طلب المنتجات التالية من كوليكشن ستور:",...items.map(({quantity,product})=>`- ${product.name} × ${quantity}: ${formatPrice(product.price*quantity)}`),`الإجمالي: ${formatPrice(items.reduce((sum,i)=>sum+i.product.price*i.quantity,0))}`];openWhatsApp(lines.join("\n"));}
+function readAdmins(){const stored=loadJson(KEYS.admins,null);return Array.isArray(stored)?stored:[{email:OWNER_EMAIL,hash:null}];}
+async function hashPassword(password){const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(password));return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");}
+function openAdmin(){adminModal.hidden=false;document.body.classList.add("no-scroll");renderAdmin();}
+function closeAdmin(){adminModal.hidden=true;document.body.classList.remove("no-scroll");editingProductId=null;}
+function renderAdmin(){const email=sessionStorage.getItem("collection-store-admin-session"),admins=readAdmins(),admin=admins.find(a=>a.email===email&&a.hash);if(!admin){const owner=admins.find(a=>a.email===OWNER_EMAIL),setup=!owner||!owner.hash;adminContent.innerHTML=`<div class="admin-notice warning">تحفظ هذه النسخة البيانات على هذا المتصفح فقط.</div><form class="admin-form" id="admin-login"><label>البريد الإلكتروني<input name="email" type="email" value="${setup?OWNER_EMAIL:""}" required></label><label>${setup?"أنشئ كلمة مرور للمشرف الرئيسي":"كلمة المرور"}<input name="password" type="password" minlength="8" required></label>${setup?'<label>تأكيد كلمة المرور<input name="confirm" type="password" minlength="8" required></label>':""}<button class="button button-dark" type="submit">${setup?"إنشاء حساب المشرف":"تسجيل الدخول"}</button></form>`;document.querySelector("#admin-login").addEventListener("submit",handleAdminLogin);return;}renderAdminDashboard();}
+async function handleAdminLogin(event){event.preventDefault();const data=new FormData(event.currentTarget),email=String(data.get("email")).trim().toLowerCase(),password=String(data.get("password")),admins=readAdmins();let admin=admins.find(a=>a.email.toLowerCase()===email);if(!admin){showToast("البريد الإلكتروني غير مسجل كمشرف.");return;}if(!window.crypto?.subtle){showToast("يلزم تشغيل الموقع على HTTPS.");return;}if(!admin.hash){if(email!==OWNER_EMAIL||password!==data.get("confirm")){showToast("تأكد من البريد وتطابق كلمتي المرور.");return;}admin.hash=await hashPassword(password);if(!saveJson(KEYS.admins,admins))return;}else if(admin.hash!==await hashPassword(password)){showToast("كلمة المرور غير صحيحة.");return;}sessionStorage.setItem("collection-store-admin-session",admin.email);renderAdmin();}
+function renderAdminDashboard(){adminContent.innerHTML=`<div class="admin-notice">يمكن للمشرف إضافة المنتجات أو تعديلها وإضافة وصف تفصيلي طويل وصور متعددة.</div><div class="admin-toolbar"><h3>المنتجات (${products.length})</h3><button class="button button-dark" id="new-product" type="button">+ إضافة منتج</button></div><div id="admin-product-list"></div><div class="admin-footer-actions"><button class="small-button" id="admin-logout" type="button">تسجيل الخروج</button></div><div id="admin-extra"></div>`;document.querySelector("#admin-product-list").innerHTML=products.map(p=>`<div class="admin-product-row"><img src="${escapeHtml(p.mainImage||p.image)}" alt=""><div><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(categoryNames[p.category]||"")} · ${formatPrice(p.price)}</small></div><div class="admin-product-actions"><button class="small-button" data-edit="${escapeHtml(p.id)}" type="button">تعديل</button><button class="small-button danger" data-delete="${escapeHtml(p.id)}" type="button">حذف</button></div></div>`).join("")||'<p class="cart-empty">لا توجد منتجات بعد.</p>';document.querySelector("#new-product").onclick=()=>renderProductEditor();document.querySelector("#admin-logout").onclick=()=>{sessionStorage.removeItem("collection-store-admin-session");renderAdmin();};document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>renderProductEditor(b.dataset.edit));document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteProduct(b.dataset.delete));}
+function renderProductEditor(id=null){editingProductId=id;const p=id?getProduct(id):null;const images=p?productImages(p):[];document.querySelector("#admin-extra").innerHTML=`<div class="admin-toolbar"><h3>${p?"تعديل المنتج":"إضافة منتج جديد"}</h3></div><form class="admin-form" id="product-form"><div class="admin-grid"><label>اسم المنتج<input name="name" value="${escapeHtml(p?.name||"")}" required maxlength="70"></label><label>القسم<select name="category"><option value="women" ${p?.category==="women"?"selected":""}>حريمي</option><option value="men" ${p?.category==="men"?"selected":""}>رجالي</option><option value="kids" ${p?.category==="kids"?"selected":""}>أطفالي</option></select></label><label>السعر بالجنيه<input name="price" type="number" min="1" value="${escapeHtml(p?.price??"")}" required></label><label>السعر قبل الخصم<input name="oldPrice" type="number" min="1" value="${escapeHtml(p?.oldPrice??"")}"></label></div><label>وصف مختصر<input name="description" value="${escapeHtml(p?.description||"")}" placeholder="مثال: خامة قطن مريحة"></label><label>التفاصيل الكاملة للمنتج<textarea name="details" placeholder="اكتب كل التفاصيل التي تريد عرضها للزوار...">${escapeHtml(p?.details||"")}</textarea></label><label>إضافة صور (حتى 10 صور للمنتج)<input name="imageFiles" type="file" accept="image/*" multiple></label><label>أو رابط صورة (أدخل رابطاً في كل سطر)<textarea name="imageUrls" placeholder="https://example.com/image.jpg">${images.filter(src=>!src.startsWith("data:")).join("\n")}</textarea></label><p class="form-footnote">اختار الصورة الرئيسية بالضغط على صورتها أدناه.</p><div class="admin-image-preview" id="image-preview"></div><label>ملصق اختياري<input name="badge" maxlength="24" value="${escapeHtml(p?.badge||"")}"></label><div class="admin-footer-actions"><button class="button button-dark" type="submit">حفظ المنتج</button><button class="small-button" id="cancel-product" type="button">إلغاء</button></div></form>`;let editorImages=images.slice(),mainImage=p?.mainImage||p?.image||"";const preview=document.querySelector("#image-preview");function paint(){preview.innerHTML=editorImages.map((src,i)=>`<button class="admin-image-option ${src===mainImage?"selected":""}" type="button" data-preview-index="${i}" title="${src===mainImage?"الصورة الرئيسية":"اختيار كصورة رئيسية"}"><img src="${escapeHtml(src)}" alt=""><span>${src===mainImage?"رئيسية":"اجعلها رئيسية"}</span></button>`).join("");preview.querySelectorAll("[data-preview-index]").forEach(b=>b.onclick=()=>{mainImage=editorImages[Number(b.dataset.previewIndex)];paint();});}paint();document.querySelector("[name=imageFiles]").addEventListener("change",async event=>{const files=[...event.target.files];if(editorImages.length+files.length>10){showToast("الحد الأقصى 10 صور للمنتج الواحد.");event.target.value="";return;}try{for(const file of files)editorImages.push(await resizeImage(file));if(!mainImage)mainImage=editorImages[0];paint();}catch(error){showToast(error.message);}});document.querySelector("#product-form").addEventListener("submit",async event=>{event.preventDefault();const data=new FormData(event.currentTarget),urls=String(data.get("imageUrls")||"").split(/\n+/).map(s=>s.trim()).filter(Boolean);let finalImages=[...editorImages.filter(src=>src.startsWith("data:")),...urls];if(!finalImages.length&&p)finalImages=productImages(p);if(finalImages.length>10){showToast("الحد الأقصى 10 صور للمنتج الواحد.");return;}if(!finalImages.length){showToast("أضف صورة واحدة على الأقل للمنتج.");return;}if(!finalImages.includes(mainImage))mainImage=finalImages[0];const product={id:p?.id||`product-${Date.now()}`,name:String(data.get("name")).trim(),category:String(data.get("category")),price:Number(data.get("price")),oldPrice:Number(data.get("oldPrice"))||null,description:String(data.get("description")||"").trim(),details:String(data.get("details")||""),images:finalImages,image:mainImage,mainImage,badge:String(data.get("badge")||"").trim()};const updated=p?products.map(item=>item.id===p.id?product:item):[...products,product];if(!saveJson(KEYS.products,updated))return;products=updated;editingProductId=null;renderProducts();renderCart();renderAdminDashboard();showToast(p?"تم حفظ تعديلات المنتج":"تمت إضافة المنتج");});document.querySelector("#cancel-product").onclick=()=>renderAdminDashboard();}
+function resizeImage(file){return new Promise((resolve,reject)=>{if(!file.type.startsWith("image/")){reject(new Error("الملف المحدد ليس صورة."));return;}if(file.size>8*1024*1024){reject(new Error("حجم الصورة أكبر من 8 ميجابايت."));return;}const reader=new FileReader();reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة."));reader.onload=()=>{const image=new Image();image.onerror=()=>reject(new Error("الصورة غير صالحة."));image.onload=()=>{const scale=Math.min(1,1200/Math.max(image.width,image.height)),canvas=document.createElement("canvas");canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",.72));};image.src=reader.result;};reader.readAsDataURL(file);});}
+function deleteProduct(id){const p=getProduct(id);if(!p||!confirm(`هل تريد حذف "${p.name}"؟`))return;products=products.filter(item=>item.id!==id);cart=cart.filter(item=>item.id!==id);saveJson(KEYS.products,products);saveJson(KEYS.cart,cart);renderProducts();renderCart();renderAdminDashboard();showToast("تم حذف المنتج");}
+productGrid.addEventListener("click",event=>{const add=event.target.closest("[data-add]");if(add){event.stopPropagation();addToCart(add.dataset.add);return;}const card=event.target.closest("[data-product]");if(card)renderProductDetails(card.dataset.product);});
+productGrid.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-product]")){event.preventDefault();renderProductDetails(event.target.dataset.product);}});
+document.querySelectorAll(".category-tab").forEach(button=>button.addEventListener("click",()=>{document.querySelector(".category-tab.active")?.classList.remove("active");button.classList.add("active");document.querySelectorAll(".category-tab").forEach(tab=>tab.setAttribute("aria-pressed",String(tab===button)));selectedCategory=button.dataset.category;renderProducts();}));
+cartItems.addEventListener("click",event=>{const b=event.target.closest("[data-remove]");if(!b)return;cart=cart.filter(i=>i.id!==b.dataset.remove);saveJson(KEYS.cart,cart);renderCart();});
+document.querySelector("#cart-open").addEventListener("click",openCart);document.querySelector("#cart-close").addEventListener("click",closeCart);overlay.addEventListener("click",closeCart);document.querySelector("#cart-checkout").addEventListener("click",checkoutCart);
+document.querySelector("#order-form").addEventListener("submit",event=>{event.preventDefault();const d=new FormData(event.currentTarget);openWhatsApp(["مرحباً، أريد تأكيد الطلب من كوليكشن ستور:",`الاسم: ${d.get("name")}`,`رقم الهاتف: ${d.get("phone")}`,`العنوان: ${d.get("address")}`,`المحافظة: ${d.get("governorate")}`,`المنتج: ${d.get("product")}`,`الطول: ${d.get("height")||"غير محدد"} سم`,`الوزن: ${d.get("weight")||"غير محدد"} كجم`,`مصدر الأوردر: ${d.get("source")}`].join("\n"));});
+document.querySelector("#admin-open").addEventListener("click",openAdmin);document.querySelector("#admin-close").addEventListener("click",closeAdmin);adminModal.addEventListener("click",event=>{if(event.target===adminModal)closeAdmin();});document.querySelector("#menu-toggle").addEventListener("click",()=>document.querySelector(".main-nav").classList.toggle("open"));document.querySelectorAll(".main-nav a").forEach(link=>link.addEventListener("click",()=>document.querySelector(".main-nav").classList.remove("open")));document.querySelector("#current-year").textContent=new Date().getFullYear();document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeProductDetails();if(!adminModal.hidden)closeAdmin();if(cartDrawer.classList.contains("open"))closeCart();}});
+renderProducts();renderCart();renderCustomLinks();
