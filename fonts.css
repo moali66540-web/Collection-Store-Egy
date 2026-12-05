@@ -1,0 +1,5 @@
+/* Restore the original Collection Store typography. */
+:root {
+  --serif: "Playfair Display", Georgia, serif;
+  --sans: "Cairo", Arial, sans-serif;
+}
