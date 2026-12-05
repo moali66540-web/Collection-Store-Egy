@@ -1,5 +1,19 @@
-/* Restore the original Collection Store typography. */
+/* Match the original Collection Store typography and preserve a light first paint. */
 :root {
   --serif: "Playfair Display", Georgia, serif;
   --sans: "Cairo", Arial, sans-serif;
 }
+
+/* The second navigation section is the order call-to-action. */
+.main-nav a[href="#products"] {
+  font-size: 0;
+}
+.main-nav a[href="#products"]::before {
+  content: "اطلب الآن";
+  font-size: 13px;
+}
+html[lang="en"] .main-nav a[href="#products"]::before { content: "Order now"; }
+html[lang="fr"] .main-nav a[href="#products"]::before { content: "Commander"; }
+html[lang="es"] .main-nav a[href="#products"]::before { content: "Pide ahora"; }
+html[lang="de"] .main-nav a[href="#products"]::before { content: "Jetzt bestellen"; }
+html[lang="ru"] .main-nav a[href="#products"]::before { content: "Заказать"; }
