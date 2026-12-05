@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f5f0" />
+    <meta
+      name="description"
+      content="كوليكشن ستور - ملابس مميزة لكل أفراد الأسرة، اطلب الآن واستمتع بأفضل العروض."
+    />
+    <title>كوليكشن ستور | Collection Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="كوليكشن ستور - الرئيسية">
+        <span class="brand-mark">C</span>
+        <span class="brand-copy">
+          <strong>كوليكشن ستور</strong>
+          <small>COLLECTION STORE</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="القائمة الرئيسية">
+        <a href="#products">المنتجات</a>
+        <a href="#why-us">ليه إحنا</a>
+        <a href="#contact">تواصل معنا</a>
+        <a href="#order">اطلب الآن</a>
+      </nav>
+      <div class="header-actions">
+        <button class="admin-link" id="admin-open" type="button">إدارة المتجر</button>
+        <button class="cart-button" id="cart-open" type="button" aria-label="فتح سلة التسوق">
+          <span aria-hidden="true">♧</span>
+          <span class="cart-label">السلة</span>
+          <span class="cart-count" id="cart-count">0</span>
+        </button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-content">
+          <p class="eyebrow"><span></span> أناقة لكل يوم</p>
+          <h1>ستايلك يبدأ<br />من <em>اختيارك.</em></h1>
+          <p class="hero-copy">
+            اكتشف قطع مختارة بعناية ليك ولعيلتك. خامات تليق بيك، وأسعار تخليك تلبس اللي بتحبه.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-dark" href="#products">اكتشف المنتجات <span>←</span></a>
+            <a class="text-link" href="#why-us">اعرف أكتر عننا</a>
+          </div>
+          <div class="hero-note"><span class="note-stars">★★★★★</span> اختيارات مميزة، كل يوم</div>
+        </div>
+        <div class="hero-art" aria-label="تشكيلة ملابس عصرية">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="hero-photo">
+            <img
+              src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85"
+              alt="تشكيلة أزياء عصرية"
+            />
+          </div>
+          <div class="floating-card">
+            <span class="floating-icon">✦</span>
+            <span><strong>اختيارات على ذوقك</strong><small>لكل أفراد الأسرة</small></span>
+          </div>
+          <span class="hero-stamp">NEW<br />SEASON</span>
+        </div>
+        <div class="hero-bottom">
+          <span>01 — 04</span>
+          <span class="hero-line"></span>
+          <span>تشكيلة الموسم</span>
+        </div>
+      </section>
+
+      <section class="section products-section" id="products">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">اختاري / اختار اللي يناسبك</p>
+            <h2>تشكيلتنا <em>الجديدة</em></h2>
+          </div>
+          <a class="text-link" href="#order">اطلب منتجك المفضل <span>←</span></a>
+        </div>
+        <div class="category-tabs" role="tablist" aria-label="تصنيفات المنتجات">
+          <button class="category-tab active" data-category="all" type="button">كل المنتجات</button>
+          <button class="category-tab" data-category="women" type="button">حريمي</button>
+          <button class="category-tab" data-category="men" type="button">رجالي</button>
+          <button class="category-tab" data-category="kids" type="button">أطفالي</button>
+        </div>
+        <div class="product-grid" id="product-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="why-section" id="why-us">
+        <div class="why-intro">
+          <p class="eyebrow">تجربة تسوق تليق بيك</p>
+          <h2>ليه <em>إحنا؟</em></h2>
+          <p>مش مجرد لبس، دي تجربة سهلة ومريحة من أول اختيارك لحد ما طلبك يوصلك.</p>
+          <a class="button button-light" href="#order">اطلب دلوقتي <span>←</span></a>
+        </div>
+        <div class="benefit-list">
+          <article class="benefit">
+            <span class="benefit-icon">↗</span>
+            <div><h3>شحن آمن وسريع</h3><p>لجميع محافظات مصر، لحد باب بيتك.</p></div>
+            <span class="benefit-number">01</span>
+          </article>
+          <article class="benefit">
+            <span class="benefit-icon">✧</span>
+            <div><h3>خامات مضمونة وعالية الجودة</h3><p>تناسب ذوقك تماماً وتعيش معاك.</p></div>
+            <span class="benefit-number">02</span>
+          </article>
+          <article class="benefit">
+            <span class="benefit-icon">♡</span>
+            <div><h3>أسعارنا تناسب الجميع</h3><p>الحق العروض ومتفكرش كتير!</p></div>
+            <span class="benefit-number">03</span>
+          </article>
+          <article class="benefit benefit-warning">
+            <span class="benefit-icon">!</span>
+            <div><h3>معلومة مهمة للاستبدال والاسترجاع</h3><p>الاسترجاع والاستبدال خلال وجود المندوب فقط. برجاء معاينة المنتجات جيداً قبل مغادرة المندوب.</p></div>
+            <span class="benefit-number">04</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="contact-section section" id="contact">
+        <div class="contact-copy">
+          <p class="eyebrow">إحنا قريبين منك</p>
+          <h2>حابب تسأل؟<br /><em>كلمنا على طول.</em></h2>
+          <p>فريقنا جاهز يساعدك تختار المقاس والستايل المناسب ليك.</p>
+        </div>
+        <div class="contact-card">
+          <span class="contact-label">اتصل أو ابعتلنا على واتساب</span>
+          <a class="contact-number" href="tel:01147405828" dir="ltr">01147405828</a>
+          <div class="contact-actions">
+            <a class="button button-dark" href="tel:01147405828">اتصال تليفوني <span>↗</span></a>
+            <a class="button button-outline" href="https://wa.me/201147405828" target="_blank" rel="noopener noreferrer">واتساب <span>↗</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="order-section" id="order">
+        <div class="order-intro">
+          <p class="eyebrow">خطوة واحدة وتبقى قطعتك عندك</p>
+          <h2>اطلب <em>الآن.</em></h2>
+          <p>اكتب بياناتك واختار المنتج، وهنكلمك نأكد معاك الطلب.</p>
+          <div class="order-promise"><span>✓</span> بنراجع كل طلب قبل الشحن</div>
+        </div>
+        <form class="order-form" id="order-form">
+          <div class="form-row">
+            <label>الاسم بالكامل<input name="name" type="text" placeholder="اكتب اسمك" autocomplete="name" required /></label>
+            <label>رقم الهاتف<input name="phone" type="tel" placeholder="01xxxxxxxxx" autocomplete="tel" inputmode="tel" required /></label>
+          </div>
+          <label>العنوان بالتفصيل<input name="address" type="text" placeholder="الشارع، رقم العقار، علامة مميزة" autocomplete="street-address" required /></label>
+          <div class="form-row">
+            <label>المحافظة
+              <select name="governorate" required>
+                <option value="">اختار المحافظة</option>
+                <option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>القليوبية</option>
+                <option>البحيرة</option><option>مطروح</option><option>كفر الشيخ</option><option>الغربية</option>
+                <option>المنوفية</option><option>الدقهلية</option><option>دمياط</option><option>بورسعيد</option>
+                <option>الإسماعيلية</option><option>السويس</option><option>شمال سيناء</option><option>جنوب سيناء</option>
+                <option>الشرقية</option><option>بني سويف</option><option>الفيوم</option><option>المنيا</option>
+                <option>أسيوط</option><option>سوهاج</option><option>قنا</option><option>الأقصر</option>
+                <option>أسوان</option><option>البحر الأحمر</option><option>الوادي الجديد</option>
+              </select>
+            </label>
+            <label>المنتج
+              <input id="order-product" name="product" type="search" list="product-options" placeholder="ابحث عن اسم المنتج" required />
+              <datalist id="product-options"></datalist>
+            </label>
+          </div>
+          <div class="form-row form-row-small">
+            <label>الطول (سم)<input name="height" type="number" min="50" max="250" placeholder="مثال: 170" /></label>
+            <label>الوزن (كجم)<input name="weight" type="number" min="10" max="300" placeholder="مثال: 70" /></label>
+            <label>مصدر الأوردر
+              <select name="source" required>
+                <option value="">اختار المصدر</option><option>فيس بوك</option><option>واتساب</option>
+                <option>إنستجرام</option><option>تيك توك</option>
+              </select>
+            </label>
+          </div>
+          <button class="button button-dark submit-order" type="submit">إرسال الطلب عبر واتساب <span>↗</span></button>
+          <p class="form-footnote">بالضغط على إرسال، هتفتح محادثة واتساب برسالة طلبك.</p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand brand-footer" href="#home">
+        <span class="brand-mark">C</span>
+        <span class="brand-copy"><strong>كوليكشن ستور</strong><small>COLLECTION STORE</small></span>
+      </a>
+      <span>اختيارات على ذوقك، لكل أفراد الأسرة.</span>
+      <a href="mailto:manoreda683@gmail.com">إدارة المتجر</a>
+      <div class="custom-links" id="custom-links" aria-label="روابط إضافية"></div>
+      <small>© <span id="current-year"></span> Collection Store. جميع الحقوق محفوظة.</small>
+    </footer>
+
+    <div class="overlay" id="overlay" hidden></div>
+    <aside class="cart-drawer" id="cart-drawer" aria-label="سلة التسوق" aria-hidden="true">
+      <div class="drawer-header">
+        <div><p class="eyebrow">اختياراتك</p><h2>سلة التسوق</h2></div>
+        <button class="icon-button" id="cart-close" type="button" aria-label="إغلاق السلة">×</button>
+      </div>
+      <div class="cart-items" id="cart-items"></div>
+      <div class="cart-footer">
+        <div class="cart-total"><span>الإجمالي</span><strong id="cart-total">0 ج.م</strong></div>
+        <button class="button button-dark" id="cart-checkout" type="button">اطلب عبر واتساب <span>↗</span></button>
+        <small>تأكيد السعر والتوافر يتم عبر واتساب.</small>
+      </div>
+    </aside>
+
+    <section class="admin-modal" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-title" hidden>
+      <div class="admin-dialog">
+        <div class="drawer-header">
+          <div><p class="eyebrow">إدارة المتجر</p><h2 id="admin-title">لوحة التحكم</h2></div>
+          <button class="icon-button" id="admin-close" type="button" aria-label="إغلاق لوحة الإدارة">×</button>
+        </div>
+        <div id="admin-content"></div>
+      </div>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
