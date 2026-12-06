@@ -1,0 +1,27 @@
+/* Editorial fashion-shopping photo in the large hero circle. The image is decorative,
+   with a neutral fallback color in case the remote image service is unavailable. */
+.hero-art::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: min(72%, 330px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 7px solid rgba(255, 254, 250, .88);
+  border-radius: 50%;
+  background-color: #d1d6cb;
+  background-image: url("https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85");
+  background-position: center 38%;
+  background-size: cover;
+  box-shadow: 0 25px 55px #4c594233;
+}
+
+/* Use one uncluttered focal image instead of the old floating image tiles. */
+.hero-art > .hero-image { display: none; }
+.hero-art > .hero-note { position: relative; z-index: 2; }
+
+@media (max-width: 650px) {
+  .hero-art::before { width: min(78%, 290px); }
+}
