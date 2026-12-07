@@ -16,6 +16,7 @@
   let lastCloudVersion = "";
   let pushTimer;
   let toastTimer;
+  let pollInFlight = false;
 
   const getSession = () => {
     try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null"); }
@@ -139,7 +140,7 @@
     clearTimeout(pushTimer);
     pushTimer = setTimeout(() => pushCloud().catch(error => {
       console.error("Supabase sync failed:", error);
-      toast(getSession() ? "تعذرت المزامنة. راجع إعداد Supabase أو أعد تسجيل الدخول." : "حُفظ التعديل على هذا الجهاز. فعّل مزامنة Supabase من لوحة الإدارة لنشره للجميع.");
+      toast(getSession() ? "تعذرت المزامنة. راجع إعداد Supabase أو أعد تسجيل الدخول." : "حُفظ التعديل على هذا الجهاز. فعّل مزامنة Supabase من لوحة الإدارة.");
     }), 500);
   }
   Storage.prototype.setItem = function(key, value) {
@@ -169,24 +170,25 @@
         }
       } catch (error) {
         console.error(error);
-        toast("فشل تسجيل الدخول. تأكد أن حساب المشرف موجود في Supabase Auth.");
+        toast("فشل تسجيل الدخول. تأكد أن حساب المشرف موجود ومصرح به في Supabase.");
       }
     });
     const notice = root.querySelector(".admin-notice");
     (notice || root).append(button);
   }
   async function pollCloud() {
+    if (pollInFlight || document.visibilityState === "hidden") return;
+    pollInFlight = true;
     try {
       const row = await fetchCloud();
       const fingerprint = cloudFingerprint(row);
       if (!row) return;
       if (!lastCloudVersion) {
         lastCloudVersion = fingerprint;
-        // Cloud content is authoritative once initialized; preserve local starter data if it is empty.
-        if ((row.products || []).length || (row.links || []).length) {
-          const localProducts = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || "[]");
-          if (JSON.stringify(localProducts) !== JSON.stringify(row.products || [])) applyCloud(row);
-        }
+        // An existing cloud row is authoritative, even when its product list is empty.
+        const localProducts = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || "[]");
+        const localLinks = JSON.parse(localStorage.getItem(LINKS_KEY) || "[]");
+        if (JSON.stringify(localProducts) !== JSON.stringify(row.products || []) || JSON.stringify(localLinks) !== JSON.stringify(row.links || [])) applyCloud(row);
         return;
       }
       if (fingerprint !== lastCloudVersion) {
@@ -195,6 +197,8 @@
       }
     } catch (error) {
       console.warn("Supabase read unavailable; local storefront remains available.", error);
+    } finally {
+      pollInFlight = false;
     }
   }
   document.addEventListener("DOMContentLoaded", () => {
@@ -202,6 +206,9 @@
     if (root) new MutationObserver(addSyncControl).observe(root, { childList: true, subtree: true });
     addSyncControl();
     pollCloud();
-    setInterval(pollCloud, 10000);
+    setInterval(pollCloud, 3000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") pollCloud();
+    });
   });
 })();
