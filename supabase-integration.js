@@ -202,6 +202,9 @@
     }
   }
   document.addEventListener("DOMContentLoaded", () => {
+    // app.js has finished loading its local state; allow subsequent edits to sync.
+    // Without this, bootstrapping stayed true for the lifetime of the page and every write was skipped.
+    bootstrapping = false;
     const root = document.querySelector("#admin-content");
     if (root) new MutationObserver(addSyncControl).observe(root, { childList: true, subtree: true });
     addSyncControl();
