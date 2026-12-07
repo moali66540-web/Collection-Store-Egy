@@ -3,8 +3,8 @@
  * all write access is enforced by Supabase Auth + the SQL policies in supabase-setup.sql.
  */
 (() => {
-  const SUPABASE_URL = "https://jczmyltsfliidzhjecdi.supabase.co";
-  const SUPABASE_KEY = "sb_publishable__ImaUKagBIqYWQicUOgV5Q_U0JqUw8y";
+  const SUPABASE_URL = "https://ruarmdxovzcskjzljdge.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_xtIKDGerP0cf_JlpWAbG9Q_DgRBY4Qy";
   const TABLE = "storefront_data";
   const BUCKET = "product-images";
   const DATA_KEYS = new Set(["collection-store-products-v1", "collection-store-links-v1"]);
