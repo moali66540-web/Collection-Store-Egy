@@ -27,7 +27,28 @@
     Authorization: `Bearer ${token || SUPABASE_KEY}`,
     ...extra
   });
-  async function rest(path, options = {}, token = null) {
+  
+async function rest(path, options = {}, token = null) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: headers(token, options.headers || {})
+  });
+
+  const body = await response.text();
+
+  if (!response.ok) {
+    throw new Error(body || `Supabase error ${response.status}`);
+  }
+
+  if (!body) return null;
+
+  try {
+    return JSON.parse(body);
+  } catch {
+    return body;
+  }
+}
+
     const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
       ...options,
       headers: headers(token, options.headers || {})
