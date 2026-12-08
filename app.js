@@ -278,7 +278,7 @@ function setupMenu() {
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
   });
 
-  $$("[data-category-jump]").forEach(button => {
+  $$('[data-category-jump]').forEach(button => {
     button.addEventListener("click", () => {
       const category = button.dataset.categoryJump;
       const tab = $(`[data-category="${category}"]`);
@@ -289,9 +289,9 @@ function setupMenu() {
 }
 
 function setupCategories() {
-  $$("[data-category]").forEach(button => {
+  $$('[data-category]').forEach(button => {
     button.addEventListener("click", () => {
-      $$("[data-category]").forEach(tab => {
+      $$('[data-category]').forEach(tab => {
         tab.classList.remove("active");
         tab.setAttribute("aria-pressed", "false");
       });
@@ -379,6 +379,7 @@ function renderAdmin() {
       form.reset();
       renderAdmin();
       renderProducts();
+      setupOrderMeasurements();
       showToast("تم حفظ المنتج");
     }
   });
@@ -435,8 +436,35 @@ function setupGovernorates() {
   const select = $("#governorate");
   if (!select) return;
 
-  const governorates = ["القاهرة", "الجيزة", "الإسكندرية", "القليوبية", "الدقهلية", "الغربية", "الشرقية", "المنوفية", "البحيرة", "كفر الشيخ", "دمياط", "بورسعيد", "الإسماعيلية", "السويس", "الفيوم", "بني سويف", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان", "مطروح", "شمال سيناء", "جنوب سيناء", "البحر الأحمر", "الوادي الجديد"];
+  const governorates = ["القاهرة", "الجيزة", "الإسكندرية", "القليوبية", "الدقهلية", "الغربية", "الشرقية", "المنوفية", "البحيرة", "كفر الشيخ", "دمياط", "بورسعيد", "الإسماعيلية", "السويس", "الفيوم", "بني سويف", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان", "البحر الأحمر", "الوادي الجديد", "مطروح", "شمال سيناء", "جنوب سيناء"];
   select.innerHTML = '<option value="" disabled selected>اختاري المحافظة</option>' + governorates.map(name => `<option value="${name}">${name}</option>`).join("");
+}
+
+function setupOrderMeasurements() {
+  const form = $("#order-form");
+  if (!form || $("#order-extra-fields", form)) return;
+
+  const submit = $(".submit-order", form);
+  const container = document.createElement("div");
+  container.id = "order-extra-fields";
+  container.className = "form-row form-row-small";
+  container.innerHTML = `
+    <label>الوزن (كجم)
+      <input name="الوزن" type="number" min="1" step="0.1" placeholder="مثال: 65">
+    </label>
+    <label>الطول (سم)
+      <input name="الطول" type="number" min="1" step="0.1" placeholder="مثال: 170">
+    </label>
+    <label>اختيار المنتج
+      <input name="المنتج" type="search" list="order-product-options" placeholder="ابحثي عن منتج">
+    </label>
+    <datalist id="order-product-options"></datalist>`;
+
+  if (submit) form.insertBefore(container, submit);
+  else form.appendChild(container);
+
+  const datalist = $("#order-product-options", container);
+  datalist.innerHTML = products().map(item => `<option value="${escapeHtml(item.name)}"></option>`).join("");
 }
 
 function setupGlobalEvents() {
@@ -486,6 +514,7 @@ function setupGlobalEvents() {
       if (write(KEYS.products, items)) {
         renderAdminProducts();
         renderProducts();
+        setupOrderMeasurements();
         showToast("تم حذف المنتج");
       }
     }
@@ -501,8 +530,9 @@ function initialize() {
   setupCategories();
   setupCart();
   setupAdmin();
-  setupOrderForm();
   setupGovernorates();
+  setupOrderMeasurements();
+  setupOrderForm();
   setupGlobalEvents();
   renderProducts();
   renderCart();
