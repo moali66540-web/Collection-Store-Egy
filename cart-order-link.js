@@ -1,4 +1,4 @@
-// ربط تأكيد السلة بقسم اطلب الآن فقط
+// تأكيد السلة ينقل فقط إلى قسم اطلب الآن ويملأ خانة اختيار المنتج.
 function checkoutCart() {
   const items = typeof cart === "function" ? cart() : [];
   if (!items.length) {
@@ -29,7 +29,12 @@ function checkoutCart() {
       productField = orderForm.querySelector('input[name="المنتج"]');
 
       const datalist = container.querySelector("#order-product-options");
-      if (datalist) datalist.innerHTML = catalog.map(item => `<option value="${String(item.name).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[ch])}"></option>`).join("");
+      if (datalist) {
+        datalist.innerHTML = catalog.map(item => {
+          const name = String(item.name).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[ch]);
+          return `<option value="${name}"></option>`;
+        }).join("");
+      }
     }
     if (productField) productField.value = names.join("، ");
   }
