@@ -28,10 +28,14 @@
       nav.setAttribute("aria-label", "روابط صفحات المتجر");
       footer.append(nav);
     }
-    nav.innerHTML = readLinks().map(link =>
+
+    const markup = readLinks().map(link =>
       `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)}</a>`
     ).join("");
-    nav.hidden = !nav.children.length;
+    // Avoid rewriting identical markup: this function also runs from a MutationObserver.
+    if (nav.innerHTML !== markup) nav.innerHTML = markup;
+    const shouldHide = nav.children.length === 0;
+    if (nav.hidden !== shouldHide) nav.hidden = shouldHide;
   }
 
   function renderAdminLinks() {
