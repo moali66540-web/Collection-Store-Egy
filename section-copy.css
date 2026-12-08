@@ -1,0 +1,7 @@
+.contact-number { direction:ltr; text-align:right; }
+.contact-actions .button { min-width:150px; }
+@media (max-width:650px) {
+  .why-section .benefit-list { grid-template-columns:1fr; }
+  .contact-actions { width:100%; }
+  .contact-actions .button { flex:1 1 140px; min-width:0; }
+}
