@@ -12,14 +12,16 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="storefront-updates.css" />
   <link rel="stylesheet" href="hero-shopping-image.css" />
+  <link rel="stylesheet" href="product-images.css" />
   <script src="app.js" defer></script>
   <script src="supabase-integration.js" defer></script>
+  <script src="product-images.js" defer></script>
   <script src="translation-reliability.js" defer></script>
   <script src="translations.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#home" aria-label="كوليكشن ستور - الرئيسية"><span class="brand-mark" aria-hidden="true">ك</span><span class="brand-copy"><strong>كوليكشن ستور</strong><small>COLLECTION · STORE</small></span></a>
+    <a class="brand" href="#home" aria-label="كوليكشن ستور - الرئيسية"><span class="brand-mark" aria-hidden="true">ك</span><span class="brand-copy"><strong>كوليكشن ستور</strong><small>COLLECTION STORE</small></span></a>
     <nav class="main-nav" id="main-nav" aria-label="القائمة الرئيسية">
       <div class="nav-products"><a href="#products">المنتجات</a><div class="nav-submenu"><button type="button" data-category-jump="women">حريمي</button><button type="button" data-category-jump="men">رجالي</button><button type="button" data-category-jump="kids">أطفالي</button></div></div>
       <a href="#why-us">ليه إحنا</a><a href="#contact">تواصل معنا</a><a href="#order">اطلب الآن</a>
@@ -34,46 +36,32 @@
 
   <main>
     <section class="hero" id="home" aria-labelledby="hero-title">
-      <div class="hero-content"><p class="eyebrow"><span></span>اختاري إطلالتك بطريقتك</p><h1 id="hero-title">أناقة<br /><em>تشبهك</em></h1><p class="hero-copy">قطع مختارة بعناية تناسب يومك وإحساسك الستايل العربي العصري.</p><a class="button button-dark" href="#products">تصفحي المجموعة <span aria-hidden="true">←</span></a></div>
-      <div class="hero-art" aria-label="تشكيلة أزياء عصرية"><span class="art-orbit" aria-hidden="true"></span><span class="art-orbit orbit-two" aria-hidden="true"></span><div class="hero-image hero-image-one"></div><div class="hero-image hero-image-two"></div><div class="hero-note">NEW COLLECTION</div></div>
+      <div class="hero-content"><p class="eyebrow"><span></span>اختاري إطلالتك بطريقتك</p><h1 id="hero-title">أناقة<br /><em>تشبهك</em></h1><p class="hero-copy">قطع مختارة بعناية لتناسب ستايلك اليومي والمناسبات الخاصة.</p><div class="hero-actions"><a class="button button-dark" href="#products">تسوقي الآن <span aria-hidden="true">←</span></a></div></div>
+      <div class="hero-art" aria-label="تشكيلة أزياء عصرية"><span class="art-orbit" aria-hidden="true"></span><span class="art-orbit orbit-two" aria-hidden="true"></span><div class="hero-photo"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="تشكيلة ملابس" /></div></div>
       <div class="hero-bottom"><span class="hero-line"></span>COLLECTION STORE · EGYPT</div>
     </section>
 
     <section class="section products-section" id="products" aria-labelledby="products-title">
-      <div class="section-heading"><div><p class="eyebrow">تسوقي حسب اختيارك</p><h2 id="products-title">قطع <em>مختارة</em> لك</h2></div><a class="text-link" href="#order">أكملي طلبك <span aria-hidden="true">←</span></a></div>
+      <div class="section-heading"><div><p class="eyebrow">تسوقي حسب اختيارك</p><h2 id="products-title">قطع <em>مختارة</em> لك</h2></div><a class="text-link" href="#order">اطلبي بطريقتك</a></div>
       <div class="category-tabs" role="group" aria-label="تصفية المنتجات حسب القسم"><button class="category-tab active" type="button" data-category="all" aria-pressed="true">الكل</button><button class="category-tab" type="button" data-category="women" aria-pressed="false">حريمي</button><button class="category-tab" type="button" data-category="men" aria-pressed="false">رجالي</button><button class="category-tab" type="button" data-category="kids" aria-pressed="false">أطفالي</button></div>
       <div class="product-grid" id="product-grid" aria-live="polite"></div>
     </section>
 
-    <section class="why-section" id="why-us" aria-labelledby="why-title">
-      <div class="why-intro"><p class="eyebrow">اختيارك المضمون</p><h2 id="why-title">ليه <em>إحنا؟</em></h2><p>نهتم بتفاصيل تجربتك من أول اختيار القطعة لحد وصولها لباب بيتك.</p></div>
-      <div class="benefit-list">
-        <article class="benefit"><span class="benefit-icon" aria-hidden="true">↗</span><div><h3>شحن آمن وسريع</h3><p>شحن آمن وسريع لجميع محافظات مصر.</p></div></article>
-        <article class="benefit"><span class="benefit-icon" aria-hidden="true">✦</span><div><h3>خامات مضمونة وعالية الجودة</h3><p>خامات مريحة وتفاصيل مدروسة بعناية.</p></div></article>
-        <article class="benefit"><span class="benefit-icon" aria-hidden="true">♡</span><div><h3>أسعار تناسب الجميع</h3><p>أسعارنا تناسب الجميع؛ الحق الإطلالة اللي تحبها.</p></div></article>
-        <article class="benefit benefit-warning"><span class="benefit-icon" aria-hidden="true">!</span><div><h3>تنبيه مهم للاستبدال والاسترجاع</h3><p>الاسترجاع والاستبدال وفق السياسة الموضحة من المتجر.</p></div></article>
-      </div>
-    </section>
+    <section class="why-section" id="why-us" aria-labelledby="why-title"><div class="why-intro"><p class="eyebrow">اختيارك المضمون</p><h2 id="why-title">ليه <em>إحنا؟</em></h2></div><div class="benefit-list"><article class="benefit"><span class="benefit-icon">↗</span><div><h3>شحن آمن وسريع</h3><p>شحن لجميع محافظات مصر.</p></div></article><article class="benefit"><span class="benefit-icon">✦</span><div><h3>خامات مضمونة</h3><p>جودة وراحة في كل قطعة.</p></div></article></div></section>
 
-    <section class="section contact-section" id="contact" aria-labelledby="contact-title"><div class="contact-copy"><p class="eyebrow">نحن هنا لمساعدتك</p><h2 id="contact-title">خلينا <em>نتكلم</em></h2><p>اسألنا عن المقاسات أو المنتج؛ فريقنا جاهز يساعدك.</p></div><a class="button button-outline" href="https://wa.me/201147405828" target="_blank" rel="noopener noreferrer">تواصل عبر واتساب</a></section>
+    <section class="section contact-section" id="contact" aria-labelledby="contact-title"><div class="contact-copy"><p class="eyebrow">نحن هنا لمساعدتك</p><h2 id="contact-title">تواصل معنا</h2></div><div class="contact-card"><span class="contact-label">واتساب</span><a class="contact-number" href="https://wa.me/201147405828">201147405828</a></div></section>
 
-    <section class="order-section" id="order" aria-labelledby="order-title"><div class="order-intro"><p class="eyebrow">خطوة واحدة تفصلك عن طلبك</p><h2 id="order-title">اطلبي <em>الآن</em></h2><p>اكتبي تفاصيلك وسنؤكد طلبك عبر واتساب.</p></div>
-      <form class="order-form" id="order-form">
-        <div class="form-row"><label>الاسم بالكامل<input name="name" type="text" autocomplete="name" placeholder="اكتبي اسمك" required /></label><label>رقم الهاتف<input name="phone" type="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required /></label></div>
-        <label>العنوان بالتفصيل<input name="address" type="text" autocomplete="street-address" placeholder="المنطقة والشارع ورقم العقار" required /></label>
-        <div class="form-row"><label>المحافظة<select name="governorate" id="governorate" required><option value="" disabled selected>اختاري المحافظة</option></select></label><label>المنتج<input name="product" id="product-search" list="product-options" placeholder="اختاري المنتج" required /><datalist id="product-options"></datalist></label></div>
-        <div class="form-row form-row-small"><label>الطول (سم)<input name="height" type="number" min="1" max="250" inputmode="numeric" placeholder="اختياري" /></label><label>الوزن (كجم)<input name="weight" type="number" min="1" max="300" inputmode="numeric" placeholder="اختياري" /></label></div>
-        <label>معلومات أخرى<textarea name="extra" rows="3" placeholder="أي تفاصيل إضافية عن طلبك (اختياري)"></textarea></label>
-        <button class="button button-dark submit-order" type="submit">أرسلي الطلب عبر واتساب <span aria-hidden="true">←</span></button><p class="form-footnote">بالضغط على إرسال سيتم فتح واتساب للتأكيد النهائي.</p>
-      </form>
-    </section>
+    <section class="order-section" id="order" aria-labelledby="order-title"><div class="order-intro"><p class="eyebrow">خطوة واحدة تفصلك عن طلبك</p><h2 id="order-title">اطلب الآن</h2></div><form class="order-form" id="order-form"><div class="form-row"><label>الاسم بالكامل<input name="name" required /></label><label>رقم الهاتف<input name="phone" required /></label></div><label>العنوان بالتفصيل<input name="address" required /></label><div class="form-row"><label>المحافظة<select name="governorate" id="governorate" required></select></label><label>اللون<input name="color" /></label></div><label>معلومات أخرى<textarea name="extra" rows="3"></textarea></label><button class="button button-dark submit-order" type="submit">أرسلي الطلب عبر واتساب ←</button></form></section>
   </main>
 
-  <footer class="site-footer"><a class="brand brand-footer" href="#home"><span class="brand-mark" aria-hidden="true">ك</span><span class="brand-copy"><strong>كوليكشن ستور</strong><small>أناقة لكل يوم</small></span></a><p>© <span id="current-year"></span> Collection Store · Egypt</p><div id="custom-links"></div></footer>
+  <footer class="site-footer"><a class="brand brand-footer" href="#home"><span class="brand-mark">ك</span><span class="brand-copy"><strong>كوليكشن ستور</strong><small>COLLECTION STORE</small></span></a><small>© Collection Store Egy</small></footer>
+
   <div class="overlay" id="overlay" hidden></div>
-  <aside class="cart-drawer" id="cart-drawer" aria-labelledby="cart-title" aria-hidden="true"><div class="drawer-header"><div><p class="eyebrow">اختياراتك</p><h2 id="cart-title">سلة الطلب</h2></div><button class="icon-button" id="cart-close" type="button" aria-label="إغلاق">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-footer"><p>الإجمالي <strong id="cart-total">0 ج.م</strong></p><button class="button button-dark" id="cart-checkout" type="button">تأكيد الطلب عبر واتساب</button></div></aside>
+  <aside class="cart-drawer" id="cart-drawer" aria-labelledby="cart-title" aria-hidden="true"><div class="drawer-header"><div><p class="eyebrow">اختياراتك</p><h2 id="cart-title">سلة التسوق</h2></div><button class="icon-button" id="cart-close" type="button" aria-label="إغلاق">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-footer"><div class="cart-total"><span>الإجمالي</span><strong id="cart-total">0 ج.م</strong></div><button class="button button-dark" id="cart-checkout" type="button">إتمام الطلب عبر واتساب</button></div></aside>
+
   <dialog class="product-dialog" id="product-dialog"><button class="icon-button product-dialog-close" type="button" aria-label="إغلاق">×</button><div id="product-detail-content"></div></dialog>
-  <section class="admin-modal" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-title" hidden><div class="admin-dialog"><div class="drawer-header"><div><p class="eyebrow">إدارة المتجر</p><h2 id="admin-title">لوحة التحكم</h2></div><button class="icon-button" id="admin-close" type="button" aria-label="إغلاق">×</button></div><div id="admin-content"></div></div></section>
+
+  <section class="admin-modal" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-title" hidden><div class="admin-dialog"><div class="drawer-header"><div><p class="eyebrow">لوحة الإدارة</p><h2 id="admin-title">إدارة المتجر</h2></div><button class="icon-button" id="admin-close" type="button" aria-label="إغلاق">×</button></div><div id="admin-content"></div></div></section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
