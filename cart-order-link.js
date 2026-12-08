@@ -1,22 +1,20 @@
-// تأكيد الأوردر: نقل السلة إلى قسم اطلب الآن وملء خانة اختيار المنتج فقط.
+// تأكيد الأوردر: ينتقل إلى قسم اطلب الآن ويملأ خانة اختيار المنتج فقط.
 function setupCartOrderLink() {
   const button = document.querySelector("#cart-checkout");
   if (!button) return;
 
   button.textContent = "تأكيد الأوردر";
-  button.setAttribute("type", "button");
-
   button.addEventListener("click", event => {
     event.preventDefault();
     event.stopImmediatePropagation();
 
-    const items = Array.isArray(window.cart) ? window.cart() : [];
+    const items = typeof cart === "function" ? cart() : [];
     if (!items.length) {
-      if (typeof window.showToast === "function") window.showToast("السلة فارغة");
+      if (typeof showToast === "function") showToast("السلة فارغة");
       return;
     }
 
-    const catalog = typeof window.products === "function" ? window.products() : [];
+    const catalog = typeof products === "function" ? products() : [];
     const names = items
       .map(item => catalog.find(entry => entry.id === item.id)?.name)
       .filter(Boolean);
@@ -55,10 +53,10 @@ function setupCartOrderLink() {
       if (productField) productField.value = names.join("، ");
     }
 
-    if (typeof window.openCart === "function") window.openCart(false);
+    if (typeof openCart === "function") openCart(false);
     const orderSection = document.querySelector("#order");
     if (orderSection) orderSection.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+  }, true);
 }
 
 if (document.readyState === "loading") {
