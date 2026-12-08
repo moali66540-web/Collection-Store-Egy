@@ -258,14 +258,8 @@ function checkoutCart() {
     return;
   }
 
-  const catalog = products();
-  const lines = ["مرحباً، أريد تأكيد الطلب من كوليكشن ستور:"];
-  items.forEach(item => {
-    const product = catalog.find(entry => entry.id === item.id);
-    if (product) lines.push(`- ${product.name} × ${Number(item.quantity || 1)} | ${money(product.price)}`);
-  });
-
-  window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
+  openCart(false);
+  $("#order")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function setupMenu() {
