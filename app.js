@@ -258,8 +258,17 @@ function checkoutCart() {
     return;
   }
 
+  const orderForm = $("#order-form");
+  const productField = orderForm?.querySelector('input[name="المنتج"]');
+  if (productField) {
+    productField.value = "";
+    productField.closest("label")?.setAttribute("hidden", "");
+  }
+
   openCart(false);
-  $("#order")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const orderSection = $("#order");
+  orderSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+  window.setTimeout(() => orderForm?.querySelector("input[required]")?.focus({ preventScroll: true }), 350);
 }
 
 function setupMenu() {
