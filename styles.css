@@ -266,3 +266,11 @@ html[dir="ltr"] .order-promise span { margin-left: 0; margin-right: 7px; }
   .admin-product-row img { width: 43px; height: 48px; }
   .admin-product-actions { grid-column: 2; }
 }
+header, nav {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+}
+header *, nav * {
+  pointer-events: auto;
+}
