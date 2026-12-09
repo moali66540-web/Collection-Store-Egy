@@ -1,10 +1,10 @@
 // تأكيد الأوردر: ينتقل إلى قسم اطلب الآن ويملأ خانة اختيار المنتج فقط.
 function setupCartOrderLink() {
-  const button = document.querySelector("#cart-checkout");
-  if (!button) return;
+  // Run at window capture so this takes precedence over storefront click handlers.
+  window.addEventListener("click", event => {
+    const button = event.target.closest("#cart-checkout");
+    if (!button) return;
 
-  button.textContent = "تأكيد الأوردر";
-  button.addEventListener("click", event => {
     event.preventDefault();
     event.stopImmediatePropagation();
 
@@ -16,7 +16,13 @@ function setupCartOrderLink() {
 
     const catalog = typeof products === "function" ? products() : [];
     const names = items
-      .map(item => catalog.find(entry => entry.id === item.id)?.name)
+      .map(item => {
+        const product = catalog.find(entry => entry.id === item.id);
+        if (!product) return "";
+        const quantity = Number(item.quantity || 1);
+        const color = item.color ? ` | اللون: ${item.color}` : "";
+        return `${product.name} × ${quantity}${color}`;
+      })
       .filter(Boolean);
 
     const orderForm = document.querySelector("#order-form");
